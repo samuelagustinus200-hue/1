@@ -1,0 +1,557 @@
+<!doctype html>
+<!-- © Siahaan22_08 -->
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Birth of Jesus Christ – Kelahiran Tuhan Yesus Kristus</title>
+<style>
+:root{color-scheme:dark;--gold:#ffd77a;--ink:#fff8e6;--night:#030823}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--ink);font-family:'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.ov{position:fixed;left:0;right:0;padding:0 20px;text-align:center;text-shadow:0 2px 12px #000,0 0 4px #000;pointer-events:none}
+#top{top:calc(22px + env(safe-area-inset-top,0px))}
+#cap{bottom:calc(74px + env(safe-area-inset-bottom,0px));font-size:clamp(16px,2.8vmin,26px);font-style:italic}
+h1{margin:0;color:var(--gold);font-weight:400;font-size:clamp(28px,6.5vmin,60px);letter-spacing:.04em}
+p{margin:.4em auto;max-width:32em;font-size:clamp(14px,2.6vmin,22px)}
+.in,.in2{animation:in 1.8s ease both}.in2{animation-delay:2.5s}
+@keyframes in{from{opacity:0;transform:translateY(18px)}}
+button{font:inherit;color:var(--ink);background:#0a1440cc;border:1px solid var(--gold);border-radius:99px;padding:10px 18px;cursor:pointer}
+nav{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:8px}
+#start{position:fixed;left:50%;top:58%;translate:-50% 0;white-space:nowrap;font-size:19px;padding:14px 26px;animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 30px var(--gold)}}
+#cr{position:fixed;left:0;right:0;top:calc(4px + env(safe-area-inset-top,0px));text-align:center;font-size:12px;color:var(--gold);pointer-events:none;text-shadow:0 1px 4px #000}
+nav button{font-size:14px;padding:9px 13px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="cr">© Siahaan22_08</div>
+<div class="ov" id="top"></div><div class="ov" id="cap"></div>
+<button id="start">Mulai Perjalanan Natal</button>
+<nav><button id="mus">♪ Suara</button><button id="pau" aria-label="Jeda" hidden>⏸</button><button id="rep" aria-label="Ulangi" hidden>↻</button></nav>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d'),TAU=Math.PI*2;
+let W,H,S,GY,T=0;
+const R=(a,b)=>a+Math.random()*(b-a);
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+const stars=document.createElement('canvas');
+function resize(){
+  const d=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+  S=Math.min(W/700,H/900);GY=H*.76;stars.width=W+100;stars.height=H;
+  const s=stars.getContext('2d');
+  for(let i=0;i<2200;i++){s.fillStyle=`rgba(255,245,220,${R(.15,.8)})`;const r=R(.4,1.5);s.fillRect(R(0,W+100),R(0,H*.75),r,r)}
+}
+addEventListener('resize',resize);resize();
+function el(x,y,rx,ry,c,a=0){g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,a,0,TAU);g.fill()}
+function shape(c,d){g.fillStyle=c;g.fill(new Path2D(d))}
+function line(c,w,...p){g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}
+function box(c,x,y,w,h){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function glow(x,y,r,rgb,a){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${rgb},${a})`);q.addColorStop(1,`rgba(${rgb},0)`);el(x,y,r,r,q)}
+function at(x,y,k,fn){g.save();g.translate(x,y);g.scale(k,Math.abs(k));fn();g.restore()}
+function layer(d,c,fn){g.save();g.translate(W/2,GY);const z=S*(1+(c.z-1)*d);g.scale(z,z);g.translate(-c.x*d,-c.y*d);fn();g.restore()}
+function hill(y,amp,col,off=0){
+  g.fillStyle=col;g.beginPath();g.moveTo(-2000,1600);
+  for(let x=-2000;x<=2000;x+=50)g.lineTo(x,y-amp*(Math.sin((x+off)/230)+.4*Math.sin((x+off)/97)));
+  g.lineTo(2000,1600);g.fill();
+}
+const shade=(h,a)=>'#'+h.slice(1).match(/../g).map(x=>Math.max(0,Math.min(255,parseInt(x,16)+a)).toString(16).padStart(2,'0')).join('');
+const OUT='rgba(40,18,30,.7)';
+function ink(fill,d){const q=new Path2D(d);g.fillStyle=fill;g.fill(q);g.strokeStyle=OUT;g.lineWidth=2.5;g.stroke(q)}
+function grad(c,x0,y0,x1,y1){const q=g.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,shade(c,-45));q.addColorStop(.7,c);q.addColorStop(1,shade(c,50));return q}
+function oval(x,y,rx,ry,c,a=0){el(x,y,rx,ry,c,a);g.strokeStyle=OUT;g.lineWidth=2.5;g.stroke()}
+function limb(c,w,...q){line(OUT,w+5,...q);line(c,w,...q)}
+function eye(x,y,shut){
+  if(shut){g.strokeStyle='#3a1c18';g.lineWidth=2.2;g.beginPath();g.arc(x,y-2,4.5,.15*Math.PI,.85*Math.PI);g.stroke();return}
+  el(x,y,3.6,5,'#2a1410');el(x+1.2,y-1.8,1.4,1.7,'#fff');
+}
+const MOODS={
+ 1:{m:[[3,'kaget'],[8,'kagum'],[12,'damai']]},
+ 2:{j:[[8.5,'kaget'],[10,'senang']],m:[[10,'senang']]},
+ 3:{m:[[6,'sedih']],j:[[11,'sedih']]},
+ 4:{m:[[0,'sedih']],j:[[0,'sedih']]},
+ 5:{m:[[0,'sedih'],[9.5,'damai']],j:[[0,'sedih'],[9.5,'senang']]},
+ 6:{j:[[0,'sedih']]},
+ 7:{m:[[4.5,'senang'],[8,'damai']],j:[[0,'sedih'],[4.5,'kagum'],[8,'senang']]},
+ 8:{s:[[5,'kaget'],[10,'kagum'],[13.5,'senang']]},
+ 9:{s:[[0,'senang'],[5.5,'kagum'],[14,'senang']],m:[[0,'damai'],[9.5,'senang']],j:[[0,'senang']]},
+ 10:{k:[[5,'kagum'],[9.5,'']]},
+ 11:{k:[[0,'kagum'],[5.5,'damai'],[12.5,'senang']],m:[[0,'senang'],[5.5,'damai']]},
+ 12:{m:[[0,'damai']],j:[[0,'senang']],s:[[0,'senang']]}
+};
+function moodFor(robe){
+  const who=robe==='#3f62b5'?'m':robe==='#7d4e30'?'j':['#8a5a3c','#5d6b45','#8c3f46'].includes(robe)?'s':'k';
+  let r='';for(const [w,v] of (MOODS[i]&&MOODS[i][who])||[])if(t>=w)r=v;return r;
+}
+function face(mood,beard,blink){
+  const wide=mood==='kaget'||mood==='kagum',sad=mood==='sedih'||mood==='sakit',up=wide?-4:mood==='senang'?-2:0,d=sad?2.5:0;
+  if(mood==='sakit'){line('#3a1c18',2.4,[-7,2],[-1,5],[-7,8]);line('#3a1c18',2.4,[19,2],[13,5],[19,8])}
+  else if(wide&&!blink)for(const x of [-3,15]){el(x,5,5.5,7,'#fff');el(x+.5,5.5,3.2,4.2,'#2a1410');el(x+1.6,3.8,1.3,1.5,'#fff')}
+  else{eye(-3,5,blink||mood==='damai'||mood==='tidur');eye(15,5,blink||mood==='damai'||mood==='tidur')}
+  line('#3a2012',2.4,[-9,-4+up+d],[2,-5+up-d]);line('#3a2012',2.4,[10,-5+up-d],[21,-4+up+d]);
+  el(-10,13,5,3,'rgba(225,90,90,.5)');el(21,13,5,3,'rgba(225,90,90,.5)');
+  const col=beard?'#ffd9c4':'#9c4a44';
+  if(mood==='kaget'){el(7,22,5,6,col);el(7,22,3.4,4.4,'#5a1c18')}
+  else if(mood==='senang'||mood==='kagum'){shape('#6a2020','M-1 17Q7 32 15 17Z');shape('#fff','M1 18Q7 21 13 18Z')}
+  else if(mood==='sakit'){el(7,21,6,4,col);el(7,21,4.4,2.6,'#5a1c18')}
+  else{g.strokeStyle=col;g.lineWidth=2.4;g.stroke(new Path2D(mood==='sedih'?'M1 23Q7 17 13 23':'M1 19Q7 24 13 19'))}
+  if(mood==='sakit'){const y=(T*16)%14;el(-17,-2+y,2.5,4,'#cfeaff');el(27,2+(y+7)%14,2,3.5,'#cfeaff')}
+}
+function person({robe,veil,beard,staff,walk,kneel=0,look=0,raise=0,p=0,calm,preg}){
+  const b=Math.sin(T*1.8+p)*1.5,st=walk?Math.sin(T*4):0,drop=kneel*40,bob=Math.abs(st)*5,y=-drop;
+  el(0,2,50,9,'rgba(0,0,0,.35)');
+  g.save();g.translate(0,drop-bob);
+  if(walk){oval(st*19,bob-4,12,7,'#5a341c');oval(-st*19,bob-4,12,7,'#5a341c')}
+  if(staff)limb('#a87442',6,[44,-148],[36,-160],[44,-150],[46,y]);
+  ink(grad(robe,-42,0,44,0),`M-20 -100C-34 -72 -35 ${y-36} -43 ${y-5}Q0 ${y+11} 43 ${y-5}C35 ${y-36} 34 -72 20 -100Q0 -112 -20 -100Z`);
+  g.strokeStyle=shade(robe,-60);g.lineWidth=2.5;g.stroke(new Path2D(`M-10 -58Q-16 ${y-30} -21 ${y}M12 -58Q9 ${y-28} 19 ${y+1}`));
+  g.strokeStyle='rgba(255,214,140,.7)';g.stroke(new Path2D(`M23 -95C32 -70 33 ${y-36} 39 ${y-7}`));
+  ink('#f1e3c4','M-11 -104L2 -80L15 -104Z');
+  line('#d9aa55',6,[-28,-63],[0,-58],[28,-63]);
+  if(preg)oval(19,-58,18,23,grad(robe,0,0,40,0),-.15);
+  const hy=preg?-52:-70-raise*80,hx=preg?31:38;
+  limb(shade(robe,20),16,[-4,-93],[20+raise*10,-68-raise*36],[hx,hy]);oval(hx+5,hy-2,7,7,'#e5ad82');
+  g.translate(0,-125-b);g.rotate(look+Math.sin(T*.9+p)*.04);g.scale(.93,.93);
+  ink(grad(veil,-44,0,40,0),'M-31 0C-34 -44 36 -44 32 -2C33 18 36 30 40 42Q24 40 17 27L-17 27Q-28 46 -44 45C-33 28 -32 16 -31 0Z');
+  oval(4,3,22,24,'#efbd92');
+  shape('#4a2a1a','M-18 -3C-18 -27 25 -29 26 -3Q16 -17 6 -15Q2 -7 -18 -3Z');
+  const mood=moodFor(robe)||(calm?'damai':'');
+  g.strokeStyle='#a8684c';g.lineWidth=2;g.stroke(new Path2D('M8 7Q11 12 7 13'));
+  if(beard)ink('#5a3522','M-17 9Q-16 36 6 42Q26 36 26 9Q19 21 12 17Q6 15 1 18Q-8 21 -17 9Z');
+  face(mood,beard,(T+p*1.3)%4<.15);
+  if(mood==='kaget'){line('#ffd25a',5,[34,-34],[36,-18]);el(37,-9,3,3,'#ffd25a')}
+  if(beard)line(shade(veil,-75),5,[-25,-17],[4,-26],[29,-14]);
+  g.restore();
+}
+const mary=o=>person({robe:'#3f62b5',veil:'#e6ecff',p:1,calm:o.look>0,...o});
+const joseph=o=>person({robe:'#7d4e30',veil:'#c9ad80',beard:1,p:3,...o});
+const shepherd=(robe,o)=>person({robe,veil:'#d8c7a0',beard:1,staff:1,...o});
+function beast(cow,walk,p=0){
+  const c=cow?'#a87248':'#9d918b',s=walk?Math.sin(T*4+p):0,h=Math.sin(T*1.3+p)*5,tx=-66+Math.sin(T*2+p)*10;
+  el(0,2,75,9,'rgba(0,0,0,.35)');
+  for(const [x,a] of [[-38,s],[-20,-s],[24,-s],[40,s]]){limb(c,11,[x,-55],[x+a*10,-28],[x+a*16,-6]);oval(x+a*16+2,-3,8,5,'#3a2418')}
+  limb(c,5,[-52,-82],[-66,-62],[tx,-36]);oval(tx,-32,6,10,'#4a3428');
+  oval(0,-70,58,33,grad(c,0,-35,0,-108));el(2,-55,38,14,'rgba(255,240,220,.4)');
+  if(cow){el(-18,-82,19,14,'#f4e8d4',.3);el(24,-68,13,11,'#f4e8d4')}
+  limb(c,26,[36,-78],[60,-108+h]);
+  g.save();g.translate(72,-112+h);
+  if(cow){limb('#f4e8d4',6,[-13,-12],[-22,-32]);limb('#f4e8d4',6,[5,-15],[14,-34]);oval(-24,-4,14,7,c,-.3)}
+  else{for(const [x,a] of [[-14,-.4],[4,.2]]){oval(x,-31,8,23,c,a);el(x,-31,3.5,15,'#e9a9a0',a)}line('#4a3428',7,[-18,-14],[-26,4],[-32,18])}
+  oval(2,0,25,21,c,.3);oval(19,11,16,13,'#ead9c8',.3);el(25,9,2,2.8,'#5a3a30');eye(3,-6);
+  g.restore();
+}
+function sheep(p){
+  const d=Math.max(0,Math.sin(T*.7+p))*16,wool=[[-20,-34,18],[-6,-46,19],[13,-44,19],[22,-32,17],[0,-28,21]];
+  el(4,1,42,7,'rgba(0,0,0,.35)');
+  for(const x of [-18,-5,10,21])limb('#5a4038',5,[x,-22],[x,-4]);
+  for(const [x,y,r] of wool)el(x,y,r+2.5,r+2.5,OUT);
+  for(const [x,y,r] of wool)el(x,y,r,r,'#f6efe0');
+  g.save();g.translate(32,-46+d);
+  oval(-9,-4,5,11,'#6a4a40',1);oval(6,2,15,17,'#7a574a');
+  for(const [x,y] of [[-2,-13],[7,-15],[13,-10]])el(x,y,7,7,'#f6efe0');
+  el(3,0,4.5,5.5,'#fff');el(14,0,4,5,'#fff');el(4,1,2.6,3.3,'#1a0c08');el(15,1,2.4,3,'#1a0c08');el(11,11,3,2,'#e9a0a0');
+  g.restore();
+}
+function babe(){
+    const b=Math.sin(T*2);
+    oval(-6,-68,36,15+b*.6,'#fffdf6',.05);
+    for(const x of [-28,-10,6])line('#c9d2ee',2.5,[x,-80],[x+10,-57]);
+    oval(30,-74,19,19,'#fffdf6');oval(32,-73,14,14,'#f5c6a0');
+    eye(26,-73,true);eye(39,-73,true);
+    el(23,-68,3.5,2,'rgba(230,90,90,.5)');el(42,-68,3.5,2,'rgba(230,90,90,.5)');
+    g.strokeStyle='#9c4a44';g.lineWidth=1.5;g.stroke(new Path2D('M29 -67Q32 -63 36 -67'));
+    g.strokeStyle='#ffe28a';g.lineWidth=2.5;g.beginPath();g.arc(31,-75,27,0,TAU);g.stroke();
+  }
+function manger(baby,k=.66){
+  line('#4e2c14',9,[-46,-40],[-22,0]);line('#4e2c14',9,[46,-40],[22,0]);
+  if(baby)glow(0,-66,170,'255,215,110',.8+Math.sin(T*2)*.08);
+  for(let i=0;i<24;i++)line('#e6c060',3,[-48+i*4,-50],[-58+i*5,-66-(i*7)%11]);
+  if(baby){
+    g.save();g.translate(4,-62-(k-.66)*20);g.scale(k,k);g.translate(-8,70);babe();g.restore();
+    for(let i=0;i<12;i++)line('#e6c060',2.5,[-36+i*7,-55],[-40+i*7.5,-61-(i*3)%6]);
+  }
+  shape('#7c4b25','M-62 -58L62 -58L46 -28L-46 -28Z');line('#a56a38',4,[-60,-57],[60,-57]);
+}
+function stable(){
+  shape('#38200f','M-235 0V-220L0 -315L235 -220V0Z');
+  for(let x=-200;x<230;x+=44)line('#26140a',3,[x,-215],[x,0]);
+  glow(0,-90,290,'255,170,70',.5+Math.sin(T*9)*.025);
+  shape('#6f4526','M-280 -205L0 -340L280 -205L268 -178L0 -304L-268 -178Z');
+  for(let i=0;i<46;i++){const x=-270+i*12,y=-203-(1-Math.abs(x)/280)*132;line('#c9a04e',3,[x,y],[x-5,y+15+(i%3)*4])}
+  box('#6f4526',-244,-215,22,215);box('#6f4526',222,-215,22,215);
+  g.save();g.translate(-150,-245);g.rotate(Math.sin(T*1.4)*.08);
+  line('#1c1008',3,[0,0],[0,36]);glow(0,50,100,'255,205,100',.85);
+  box('#ffe6a0',-11,36,22,28);box('#3a2a1a',-15,32,30,6);box('#3a2a1a',-15,62,30,6);g.restore();
+}
+function nativity(baby,k){
+  hill(18,3,'#4a3226');stable();
+  
+  
+  at(-82,12,1,()=>mary({kneel:1,look:.18}));
+  at(88,12,-1.05,()=>joseph({kneel:baby?1:0,look:.16,staff:1}));
+  at(0,22,1,()=>manger(baby,k));
+  
+  box('#8a6a30',-250,30,70,6);
+}
+const houses=Array.from({length:34},(_,i)=>({x:-540+i*32+R(-8,8),w:R(34,60),h:R(35,100),d:i%4==1}));
+function town(){
+  for(const h of houses){
+    const y=-Math.max(0,90-Math.abs(h.x)*.2);
+    box('#2d2c5c',h.x,y-h.h,h.w,h.h+160);if(h.d)el(h.x+h.w/2,y-h.h,h.w/2.3,h.w/3,'#2d2c5c');
+    box('#ffc964',h.x+h.w*.3,y-h.h+14,7,11);
+  }
+}
+function palm(){
+  line('#171533',14,[0,0],[10,-90],[4,-165]);const s=Math.sin(T*1.5)*9;
+  for(const a of [-3,-2.3,-1.6,-.8,-.1])line('#171533',9,[4,-165],[4+Math.cos(a)*50+s,-170+Math.sin(a)*42],[4+Math.cos(a)*92+s*1.6,-138+Math.sin(a)*52]);
+}
+function bstar(x,y,k){
+  glow(x,y,170*k,'255,232,165',.8);const r=55*k*(1+Math.sin(T*3)*.1);
+  shape('#fffbe8',`M${x} ${y-r*1.6}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r*2.4}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r*1.6}Z`);
+}
+const dust=Array.from({length:80},()=>[R(-340,340),R(0,560),R(12,34),R(1,3)]);
+function sparks(){
+  for(const [x,y,v,r] of dust){g.globalAlpha=.45+.4*Math.sin(T*2+x);el(x+Math.sin(T+y)*12,-520+(y+T*v)%560,r,r,'#ffe6a0')}
+  g.globalAlpha=1;
+}
+function angel(sing){
+  const f=Math.sin(T*3)*14;glow(0,-70,230,'255,242,195',.75);
+  for(const d of [-1,1]){
+    g.save();g.scale(d,1);
+    for(const [k,col] of [[1,'#ffe6ae'],[.76,'#fff4d8'],[.52,'#ffffff']])
+      ink(col,`M8 -96Q${60*k} ${-180*k-20-f} ${145*k} ${-96-60*k-f}Q${126*k} -120 ${132*k} ${-104-f*.3}Q${108*k} -96 ${108*k} -78Q${82*k} -76 ${76*k} -58Q${44*k} -64 8 -62Z`);
+    g.restore();
+  }
+  ink(grad('#e8e4f8',-40,0,40,0),`M-17 -102Q0 -114 17 -102C26 -60 28 -20 40 ${22+f/4}Q18 8 0 ${20-f/4}Q-18 8 -40 ${22+f/4}C-28 -20 -26 -60 -17 -102Z`);
+  line('#e6b85c',6,[-21,-60],[0,-54],[21,-60]);
+  for(const d of [-1,1]){limb('#f4f0ff',11,[d*12,-92],[d*34,-80],[d*46,-108]);oval(d*47,-113,6,7,'#f4c9a0')}
+  oval(0,-126,24,28,'#c98f3c');oval(0,-123,18,19,'#f4c9a0');
+  shape('#c98f3c','M-19 -126C-18 -152 19 -152 19 -126Q8 -140 -2 -137Q-8 -128 -19 -126Z');
+  eye(-7,-122,true);eye(8,-122,true);
+  el(-11,-116,4,2.5,'rgba(230,90,90,.45)');el(12,-116,4,2.5,'rgba(230,90,90,.45)');
+  if(sing===1)el(0,-111,3.5,3+Math.abs(Math.sin(T*5))*3,'#6a2420');
+  else{g.strokeStyle='#9c4a44';g.lineWidth=2;g.stroke(new Path2D('M-5 -113Q0 -108 6 -113'))}
+  g.strokeStyle='#ffe28a';g.lineWidth=3.5;g.beginPath();g.ellipse(0,-160,21,6,0,0,TAU);g.stroke();
+}
+function sky(){
+  const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,'#030823');q.addColorStop(.75,'#2a3d80');g.fillStyle=q;g.fillRect(0,0,W,H);
+  g.drawImage(stars,-50+Math.sin(T*.05)*45,0);
+  for(let i=0;i<70;i++){g.globalAlpha=.5+.5*Math.sin(T*2.5+i);el((i*197.3)%W,(i*89.7)%(H*.55),1.7,1.7,'#fff')}
+  g.globalAlpha=1;glow(W*.83,H*.22,95,'220,230,255',.45);el(W*.83,H*.22,23,23,'#f4f1dc');
+  for(let i=0;i<4;i++){const x=(i*W*.37+T*13)%(W+400)-260,y=H*(.14+i*.09);for(let j=0;j<4;j++)glow(x+j*46,y+j%2*12,66,'150,170,230',.12)}
+}
+const scenes=[
+{d:12,a:[0,-190,1],b:[0,-110,1.9],top:'<h1>A Holy Night in Bethlehem</h1>',cap:'Malam kudus di kota Daud',
+ draw(c){layer(.3,c,()=>{hill(-70,28,'#202a63')});layer(.8,c,()=>{town();hill(-8,15,'#161d4a',300)});layer(1.2,c,()=>hill(90,26,'#0a0e28',90))}},
+{d:16,a:[-40,-40,1.15],b:[40,-60,1.4],
+ draw(c,u){
+  layer(.3,c,()=>{at(280-u*130,-135,.35,town);hill(-120,40,'#222c69',T*9)});
+  layer(.65,c,()=>{hill(-42,22,'#2c2450',T*22);for(let i=0;i<5;i++)at((i*330+1650-T*40%1650)%1650-800,-28,.9,palm)});
+  layer(1,c,()=>{
+   hill(36,4,'#5d4433',T*60);const x=u*60-30;
+   at(x-60,32,1,()=>mary({preg:1,walk:1}));at(x+65,34,1.05,()=>joseph({walk:1,staff:1}));
+   for(let i=0;i<14;i++){const a=(i*173+T*260)%1400-700,y=-30-i*61%390;line('rgba(220,230,255,.2)',2,[a,y],[a+35,y-5],[a+75,y])}
+  });
+  layer(1.4,c,()=>hill(130,16,'#100d26',T*110));
+ }},
+{d:9,a:[-20,-80,1.15],b:[20,-90,1.35],tense:1,
+ draw(c){
+  layer(.35,c,()=>{town();hill(-40,26,'#1c2459')});
+  layer(1,c,()=>{
+   hill(18,3,'#4a3226');
+   box('#5a4560',40,-260,260,275);box('#3c2d48',25,-278,290,22);box('#ffc964',230,-200,32,40);box('#ffc964',65,-220,26,34);
+   shape('#3a2214','M110 12V-120Q150 -175 190 -120V12Z');
+   at(-100,30,1,()=>mary({preg:1,look:.2}));at(10,38,1,()=>joseph({staff:1,look:.1}));
+  });
+ }},
+{d:15,a:[-30,-40,1.2],b:[-20,-30,1.55],tense:1,
+ draw(c){
+  layer(.35,c,()=>{town();hill(-40,26,'#1c2459')});
+  layer(1,c,()=>{shelter();at(-92,-4,-1,()=>joseph({kneel:1,look:.25}));mother();at(135,24,1,()=>manger(false))});
+ }},
+{d:20,a:[-30,-20,1.5],b:[0,-10,2],boom:4.5,
+ draw(c){
+  const born=t>4.5,k=ease((t-11)/3.5),arc=Math.sin(k*Math.PI);
+  layer(.35,c,()=>hill(-40,26,'#1c2459'));
+  layer(1,c,()=>{
+   shelter();
+   if(born){at(-82,12,1,()=>mary({kneel:1,look:.2,raise:arc*.35}));at(88,12,-1,()=>joseph({kneel:1,look:.18}));at(0,22,1,()=>manger(k>=1))}
+   else{at(-92,-4,-1,()=>joseph({kneel:1,look:.25}));mother();at(135,24,1,()=>manger(false))}
+   if(born&&k<1)at(-52+56*k,-36-4*k-arc*40,.66,()=>{g.translate(-8,70);glow(8,-68,110,'255,215,110',.7);babe()});
+   if(born)sparks();else box('rgba(2,4,20,.55)',-2000,-2000,4000,4000);
+  });
+ }},
+{d:21,a:[0,-140,1.25],b:[0,-180,.95],boom:5,shake:5,
+ draw(c){
+  const seen=t>5,fear=seen&&t<10,up=seen?-.35:.12,go=Math.max(0,t-16.5)*55;
+  layer(.35,c,()=>{at(-230,-80,.4,town);hill(-60,35,'#223066')});
+  layer(1,c,()=>{
+   hill(30,10,'#203438');
+   if(seen)at(0,-400+ease((t-5)/3)*100+Math.sin(T*1.5)*8,1,angel);
+   if(t>13.5){g.globalAlpha=ease((t-13.5)/2);for(const [x,y,k] of [[-235,-375,.4],[235,-390,.42],[-200,-440,.3],[200,-450,.3],[-255,-260,.28],[255,-275,.28]])at(x,y+Math.sin(T*2+x)*8,k,()=>angel(1));g.globalAlpha=1}
+   at(-185+go,28,1,()=>shepherd('#8a5a3c',{look:up,walk:go>0,raise:fear?.9:0}));
+   at(-95+go,42,1,()=>shepherd('#5d6b45',{look:up,walk:go>0,kneel:go?0:ease((t-5)*2),p:2}));
+   at(170+(fear?14:0)+go,30,go?1:-1,()=>shepherd('#8c3f46',{look:up,walk:go>0,raise:fear?.6:0,p:4}));
+   glow(20,30,110,'255,150,60',.6+Math.sin(T*11)*.08);
+   for(const [x,h,col] of [[8,44,'#ff7a2a'],[28,36,'#ff9d35'],[20,26,'#ffe08a']])shape(col,`M${x-12} 45Q${x-14} 25 ${x+Math.sin(T*9+x)*6} ${45-h}Q${x+14} 25 ${x+12} 45Z`);
+   line('#4a2a14',8,[-8,42],[48,52]);line('#4a2a14',8,[-8,52],[48,42]);
+   at(-260,62,1,()=>sheep(0));at(100,68,-1,()=>sheep(2));at(245,52,-.85,()=>sheep(5));
+   if(!seen)box('rgba(2,4,20,.45)',-2000,-2000,4000,4000);
+  });
+ }},
+{d:14,a:[-30,-90,1.1],b:[40,-120,1.3],tense:1,
+ draw(c){
+  layer(.3,c,()=>{
+   at(-140,-125,1,()=>{
+    glow(0,-60,170,'255,60,30',.5*ease((t-9)/2));box('#4a2e52',-85,-75,170,140);
+    for(const x of [-95,65]){box('#5c3c66',x,-135,30,200);shape('#96424e',`M${x-6} -135L${x+15} -180L${x+36} -135Z`);box('#ffb45a',x+11,-118,8,18)}
+    el(0,-76,42,36,'#96424e');line('#ffd25a',3,[0,-112],[0,-132]);
+    for(let x=-62;x<60;x+=21)box('#4a2e52',x,-87,11,13);
+    for(const x of [-52,-22,12,42])shape('#ffb45a',`M${x} -32V-50Q${x+5} -60 ${x+10} -50V-32Z`);
+    shape('#241030','M-17 65V4Q0 -22 17 4V65Z');
+   });
+   hill(-100,40,'#2b2a63',T*8);
+  });
+  layer(.55,c,()=>bstar(120,-400,.6));
+  layer(1,c,()=>{
+   hill(36,8,'#6a4c36',T*40);
+   [['#7a2e6e',-160],['#1f6f78',-30],['#a8442f',100]].forEach(([robe,x],k)=>at(x+t*5-30,34+k*6,1.05,()=>king(robe,{walk:1,p:k*2,gift:k})));
+  });
+  layer(1.4,c,()=>hill(130,16,'#100d26',T*80));
+  g.globalAlpha=.2*ease((t-9.5)/1.5)*ease((13.5-t)/1.5);box('#c01010',0,0,W,H);g.globalAlpha=1;
+ }},
+{d:15,a:[0,-100,1.6],b:[0,-110,.95],
+ top:'<h1>SELAMAT NATAL</h1><p class="in2">“Hari ini telah lahir bagimu Juruselamat, yaitu Kristus, Tuhan, di kota Daud.”<br>Lukas 2:11</p>',
+ cap:'<div class="in2">✦ Glory to God in the Highest ✦<br>Salam Natal dari Siahaan22_08</div>',
+ draw(c){
+  layer(.35,c,()=>{town();hill(-40,26,'#1c2459')});layer(.55,c,()=>bstar(0,-390,.5));
+  layer(1,c,()=>{
+   nativity(1,1.05);
+   at(-245,42,.95,()=>shepherd('#8a5a3c',{kneel:1,look:.1}));
+   at(245,40,-.95,()=>shepherd('#8c3f46',{kneel:1,look:.1,p:4}));
+   at(195,70,-1,()=>shepherd('#5d6b45',{p:2}));
+   sparks();
+  });
+ }}
+];
+let i=0,t=0,last=0,run=false;
+const CAPS=[
+ [[0,'Dunia yang gelap menantikan Sang Juruselamat.'],[6,'Semuanya berawal di sebuah kota kecil bernama Nazaret.']],
+ [[0,'Atas perintah Kaisar, Yusuf dan Maria harus pergi ke Betlehem.'],[6,'Jalan begitu jauh. Angin malam begitu dingin.'],[11,'Dan waktu Maria untuk melahirkan semakin dekat…']],
+ [[0,'“Adakah tempat bagi kami?”'],[4,'Pemilik penginapan menggeleng.'],[8,'Pintu pun tertutup. Tidak ada tempat bagi mereka.']],
+ [[0,'Di kandang itu, waktunya pun tiba.'],[5,'Maria menahan sakit bersalin. Yusuf setia menemani.'],[10,'Mereka berdoa dalam gelap…']],
+ [[0,'Satu perjuangan terakhir…'],[4.5,'Tangisan pertama terdengar. Yesus lahir!'],[8,'Maria memeluk-Nya dan membungkus-Nya dengan kain lampin.'],[11,'Lalu dibaringkan-Nya Dia di dalam palungan.']],
+ [[0,'Di padang, para gembala berjaga dalam gelap.'],[5,'Tiba-tiba cahaya membelah langit! Mereka sangat ketakutan.'],[10,'“Jangan takut!” Kabar sukacita besar untuk seluruh bangsa.'],[13.5,'Bala tentara sorga memuji Allah.'],[16.5,'Lalu mereka bergegas ke Betlehem mencari bayi itu.']],
+ [[0,'Jauh di Timur, para majus melihat bintang-Nya.'],[5,'Mereka membawa emas, kemenyan, dan mur.'],[9.5,'Raja Herodes gelisah… tetapi bintang itu terus menuntun.']]
+];
+let cur='';
+function show(n){
+  i=n;t=0;cur='';const s=scenes[n];
+  $('top').innerHTML=`<div class="in">${s.top||''}</div>`;
+  $('cap').innerHTML=CAPS[n]?'':`<div class="in">${s.cap||''}</div>`;
+}
+scenes[1].tense=1;
+function shelter(){hill(18,3,'#4a3226');stable();}
+function lying(robe,veil,beard,belly){
+  const b=Math.sin(T*(belly?3.5:1.5))*(belly?2.5:1.5),h=belly?-68:-50;
+  el(-55,4,135,18,'#c9a04e');
+  for(let i=0;i<30;i++)line('#e6c060',3,[-182+i*9,10],[-188+i*9.5,-6-(i*5)%9]);
+  oval(-148,-14,38,17,'#d8c39a');
+  ink(grad(robe,0,10,0,-70),`M-132 -32C-112 -46 -102 ${h-b} -70 ${h-b}C-42 ${h+6} -40 -36 -22 -36C-2 -60 18 -58 30 -30Q40 -12 58 -8L58 4Q-40 15 -130 3Z`);
+  g.save();g.translate(-146,-40);g.rotate(-.45);
+  ink(grad(veil,-30,0,30,0),'M-27 2C-30 -36 30 -36 28 0Q30 22 20 30L-22 30Q-30 22 -27 2Z');
+  oval(3,2,20,21,'#efbd92');
+  if(beard)ink('#5a3522','M-13 8Q-12 30 6 34Q22 30 21 8Q12 18 6 14Q-4 18 -13 8Z');
+  g.save();g.translate(-1,-2);face(belly?'sakit':'tidur',beard,false);g.restore();
+  g.restore();
+  limb(shade(robe,20),13,[-116,-28],[-86,-14],[-60,-24]);oval(-55,-26,6,6,'#e5ad82');
+}
+const mother=()=>lying('#3f62b5','#e6ecff',false,true);
+scenes.splice(1,0,
+{d:16,a:[0,-60,1.2],b:[0,-60,1.45],
+ draw(c){
+  layer(.35,c,()=>{town();hill(-40,26,'#1c2459')});
+  layer(1,c,()=>{
+   hill(18,3,'#4a3226');box('#5b3f34',-270,-300,540,322);box('#3c2820',-290,-318,580,24);
+   shape('#142150','M-50 -130V-200Q0 -260 50 -200V-130Z');bstar(0,-195,.12);
+   glow(-190,-110,130,'255,190,100',.6);box('#a8754a',-210,-90,40,8);el(-190,-101,6,11,'#ffe08a');
+   if(t>9)shape(`rgba(255,235,170,${.22*ease((t-9)/2)})`,'M-110 -300H-60L0 20H-170Z');
+   g.globalAlpha=ease((t-2.5)/1.5);at(65,-30+Math.sin(T*1.5)*6,.95,angel);g.globalAlpha=1;
+   at(-120,16,1.1,()=>mary({raise:t>3&&t<7?.6:0,look:t>11.5?.25:t>3?-.2:0,kneel:ease((t-11)/1.5)}));
+  });
+ }},
+{d:13,a:[0,-60,1.35],b:[0,-60,1.6],
+ draw(c){
+  const k=ease(t-8.5);
+  layer(.35,c,()=>{town();hill(-40,26,'#1c2459')});
+  layer(1,c,()=>{
+   hill(18,3,'#3f2c28');
+   g.globalAlpha=ease((t-2)/1.5)*(1-ease(t-7.8));at(40,-175+Math.sin(T*1.5)*6,.75,angel);
+   g.globalAlpha=1-k;if(k<1)at(50,4,1,()=>lying('#7d4e30','#c9ad80',true,false));
+   g.globalAlpha=k;if(k>0)at(50,14,t>10?-1:1,()=>joseph({kneel:1-ease(t-10)}));
+   g.globalAlpha=ease((t-10)/1.2);at(-90,14,1,()=>mary({preg:1}));g.globalAlpha=1;
+  });
+ }});
+CAPS.splice(1,0,
+ [[0,'Sembilan bulan sebelumnya…'],[3,'Malaikat Gabriel datang kepada Maria.'],[7,'Ia akan mengandung oleh Roh Kudus, dan Anaknya dinamai Yesus.'],[11.5,'“Jadilah padaku menurut perkataanmu itu.”']],
+ [[0,'Yusuf tahu Maria telah mengandung. Hatinya gelisah.'],[3.5,'Dalam mimpi, malaikat berkata: jangan takut mengambil Maria sebagai istrimu.'],[9,'Yusuf terbangun, dan ia menerima Maria.']]);
+function king(robe,o){
+  person({robe,veil:'#f2e4c0',beard:1,...o});
+  g.save();g.translate(0,(o.kneel||0)*40-(o.walk?Math.abs(Math.sin(T*4))*5:0)+9);
+  g.save();g.translate((o.down||0)*16,(o.down||0)*20);
+  if(o.gift===1){
+    ink('#d8dce8','M40 -70Q32 -90 50 -91Q68 -90 60 -70Z');box('#ffd25a',42,-94,16,4);
+    for(const d of [-4,5])line('rgba(255,255,255,.55)',2,[50+d,-96],[46+d+Math.sin(T*3+d)*5,-108],[52+d+Math.sin(T*3+d+2)*6,-122]);
+  }else if(o.gift===2){oval(50,-78,13,13,'#9b3f5a');box('#9b3f5a',45,-100,10,12);oval(50,-102,7,4,'#ffd25a');line('#ffd25a',2,[38,-78],[62,-78])}
+  else{ink('#8a5424','M34 -84Q49 -98 64 -84V-68H34Z');line('#ffd25a',3,[34,-84],[64,-84]);for(const [x,y] of [[42,-87],[50,-90],[57,-86]])el(x,y,5,4,'#ffd25a')}
+  g.restore();
+  g.restore();
+}
+scenes.splice(9,0,{d:15,a:[0,-60,1.2],b:[0,-60,1.45],
+ draw(c){
+  const come=ease(t/5),bow=ease((t-5.5)/1.5);
+  layer(.35,c,()=>{town();hill(-40,26,'#1c2459')});layer(.55,c,()=>bstar(0,-395,.5));
+  layer(1,c,()=>{
+   hill(18,3,'#4a3226');box('#6b4a44',-250,-260,500,282);shape('#8a4a34','M-275 -255L0 -340L275 -255Z');
+   shape('#ffd88a','M150 22V-120Q185 -165 220 -120V22Z');
+   for(let y=-215;y<-20;y+=44){line('rgba(0,0,0,.18)',2,[-250,y],[148,y]);for(let x=-230+((y+215)/44%2)*35;x<140;x+=70)line('rgba(0,0,0,.18)',2,[x,y],[x,y+44])}
+   for(let x=-240;x<=240;x+=30)line('#6e3626',3,[x,-258],[x,-336+Math.abs(x)*.31]);
+   for(const x of [-185,45]){
+     ink('#142150',`M${x} -170V-212Q${x+28} -242 ${x+56} -212V-170Z`);line('#a8754a',4,[x+28,-226],[x+28,-171]);line('#a8754a',7,[x-6,-168],[x+62,-168]);
+     el(x+14,-204,2,2,'#fff');el(x+42,-190,1.5,1.5,'#fff');
+   }
+   line('#8a5a30',8,[150,22],[150,-120],[162,-138],[185,-145],[208,-138],[220,-120],[220,22]);
+   box('#a8754a',-242,-118,62,7);oval(-226,-130,9,12,'#b5763f');oval(-200,-127,11,9,'#8a5a3c');
+   line('#2a1a10',2,[0,-258],[0,-224]);glow(0,-218,60,'255,200,100',.8);el(0,-218,9,7,'#ffe6a0');
+   el(-100,18,105,11,'#8a3d4a');line('#ffd25a',2,[-185,18],[-15,18]);glow(-90,-80,230,'255,190,100',.6);
+   at(-130,12,1,()=>mary({kneel:1,look:.15}));
+   at(-100,-36,.66,()=>{g.translate(-8,70);glow(8,-68,110,'255,215,110',.7);babe()});
+   [['#7a2e6e',-10],['#1f6f78',75],['#a8442f',160]].forEach(([robe,x],k)=>at(x+(1-come)*220,16+k*8,-1,()=>king(robe,{walk:t<5,kneel:bow,look:.22*bow,p:k*2,gift:k,down:ease((t-10)/1.5)})));
+   sparks();
+  });
+ }});
+CAPS.splice(9,0,[[0,'Akhirnya bintang itu berhenti di atas sebuah rumah.'],[5,'Mereka melihat Anak itu bersama Maria, ibu-Nya, lalu sujud menyembah Dia.'],[10,'Emas, kemenyan, dan mur mereka persembahkan kepada-Nya.']]);
+for(const n of [3,4,8])scenes[n].wind=1;
+scenes.splice(8,0,{d:18,a:[0,-60,1.2],b:[0,-60,1.42],
+ draw(c){
+  const come=ease(t/5.5),walking=t<5.5,tell=t>9.5&&t<13.5,praise=ease(t-14),hop=walking?Math.abs(Math.sin(T*8))*5:0;
+  layer(.35,c,()=>{town();hill(-40,26,'#1c2459')});
+  layer(1,c,()=>{
+   hill(18,3,'#4a3226');stable();
+   
+   at(-150,4,1,()=>joseph({staff:1,look:.12}));
+   at(-80,14,1,()=>mary({kneel:1,look:.2}));
+   at(0,22,1,()=>manger(true,.95));
+   [['#8a5a3c',90],['#5d6b45',155],['#8c3f46',218]].forEach(([robe,x],k)=>{
+    const kneel=ease((t-5.6-k*.5)/1.2)*(1-praise);
+    at(x+(1-come)*(270+k*30),18+k*9,-1,()=>shepherd(robe,{walk:walking,kneel,look:.2*kneel-.3*praise,raise:k===1&&tell?.45+.2*Math.sin(T*4):praise*.85,p:k*2}));
+   });
+   
+   sparks();
+  });
+ }});
+CAPS.splice(8,0,[[0,'Para gembala bergegas, dan sampailah mereka di kandang itu.'],[5.5,'Mereka mendapati Maria, Yusuf, dan bayi itu terbaring di palungan.'],[9.5,'Mereka menceritakan kabar dari malaikat. Maria menyimpannya dalam hatinya.'],[14,'Lalu para gembala pulang sambil memuji dan memuliakan Allah.']]);
+function tone(f,w,len,v,type,f2){
+  const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,w);o.frequency.exponentialRampToValueAtTime(f2,w+len);
+  a.gain.setValueAtTime(.001,w);a.gain.linearRampToValueAtTime(v,w+.02);a.gain.exponentialRampToValueAtTime(.001,w+len);
+  o.connect(a);a.connect(ac.destination);o.start(w);o.stop(w+len);
+}
+const knock=()=>{for(let k=0;k<3;k++)tone(190,ac.currentTime+k*.24,.14,.4,'triangle',90)};
+const slam=()=>tone(100,ac.currentTime,.55,.55,'triangle',40);
+const bleat=()=>{for(let k=0;k<6;k++)tone(350-k*4,ac.currentTime+k*.11,.13,.07,'sawtooth',320-k*4)};
+const SFX={8:[[1.5,bleat],[3.2,bleat],[17,bleat]],};
+CAPS.splice(0,CAPS.length,
+ [],
+ [[0,'Allah mengutus malaikat Gabriel ke Nazaret di Galilea.'],[4,'Ia datang kepada Maria, seorang perawan yang bertunangan dengan Yusuf.'],[8,'Maria akan mengandung oleh Roh Kudus, dan Anaknya dinamai Yesus.'],[12,'“Jadilah padaku menurut perkataanmu itu.”']],
+ [[0,'Yusuf, yang tulus hati, hendak menceraikan Maria diam-diam.'],[3.5,'Malaikat Tuhan berkata dalam mimpi: jangan takut mengambil Maria.'],[7,'Anak itu akan dinamakan Imanuel: Allah menyertai kita.'],[10,'Yusuf bangun, lalu mengambil Maria sebagai istrinya.']],
+ [[0,'Kaisar Agustus memerintahkan pendaftaran penduduk.'],[6,'Yusuf pergi dari Nazaret ke Betlehem, kota Daud,'],[11,'bersama Maria, tunangannya, yang sedang mengandung.']],
+ [[0,'Tidak ada tempat bagi mereka di rumah penginapan.']],
+ [[0,'Ketika mereka di situ, tibalah waktunya Maria bersalin.']],
+ [[0,'Sampailah saatnya.'],[4.5,'Maria melahirkan Anaknya yang sulung.'],[8,'Ia membungkus-Nya dengan lampin,'],[11,'dan membaringkan-Nya di dalam palungan.']],
+ [[0,'Para gembala menjaga kawanan ternak pada waktu malam.'],[5,'Malaikat Tuhan datang, kemuliaan Tuhan bersinar, dan mereka sangat takut.'],[10,'“Jangan takut!” Ada kesukaan besar untuk seluruh bangsa.'],[13.5,'Bala tentara sorga memuji Allah.'],[16.5,'“Marilah kita pergi ke Betlehem.”']],
+ [[0,'Mereka cepat-cepat berangkat.'],[5.5,'Mereka menjumpai Maria, Yusuf, dan bayi itu di palungan.'],[9.5,'Mereka menceritakan kabar itu, dan Maria menyimpannya dalam hatinya.'],[14,'Para gembala pulang sambil memuji Allah.']],
+ [[0,'Orang-orang majus dari Timur datang ke Yerusalem.'],[5,'Mereka mencari Raja orang Yahudi yang baru lahir.'],[9.5,'Raja Herodes terkejut, lalu menyuruh mereka ke Betlehem.']],
+ [[0,'Bintang itu berhenti di atas tempat Anak itu berada.'],[5,'Di dalam rumah itu, mereka sujud menyembah Dia.'],[9,'Mereka mempersembahkan emas, kemenyan, dan mur.'],[12.5,'Diperingatkan dalam mimpi, mereka pulang lewat jalan lain.']]);
+scenes.splice(5,0,{d:13,a:[0,-60,1.2],b:[0,-60,1.3],wind:1,
+ draw(c){
+  const k=ease((t-2)/7.5),pan=ease((t-1.5)/8.5)*280,walk=t>2&&t<9.5;
+  layer(.35,c,()=>{town();hill(-40,26,'#1c2459')});
+  layer(1,c,()=>{
+   g.translate(-pan,0);hill(18,3,'#4a3226');
+   box('#5a4560',-330,-260,230,275);box('#3c2d48',-345,-278,260,22);box('#ffc964',-290,-215,30,38);
+   shape('#3a2214','M-200 12V-120Q-165 -170 -130 -120V12Z');
+   at(330,0,.85,stable);at(300,20,.85,()=>manger(false));
+   at(-40+290*k,30,1,()=>mary({preg:1,walk}));
+   at(40+300*k,38,t<2?-1:1,()=>joseph({staff:1,walk,raise:t>.8&&t<2?.5:0}));
+  });
+ }});
+CAPS.splice(5,0,[[0,'Karena penginapan penuh, mereka mencari tempat lain untuk berteduh.'],[4.5,'Yusuf mendampingi Maria yang sudah dekat waktunya melahirkan.'],[8.5,'Mereka pun berteduh di tempat hewan, yang ada palungannya.']]);
+let wind;
+let ac,vol,on=false,next=0;
+const tune='G1.5 A.5 G1 E3 G1.5 A.5 G1 E3 d2 d1 B3 c2 c1 G3 A2 A1 c1.5 B.5 A1 G1.5 A.5 G1 E3 A2 A1 c1.5 B.5 A1 G1.5 A.5 G1 E3 d2 d1 f1.5 d.5 B1 c3 e3 c1.5 G.5 E1 G1.5 F.5 D1 C6'.split(' ');
+const hz={C:261.6,D:293.7,E:329.6,F:349.2,G:392,A:440,B:493.9,c:523.3,d:587.3,e:659.3,f:698.5};
+function schedule(){
+  let w=ac.currentTime+.1;
+  for(const n of tune){
+    const len=+n.slice(1)*.55;
+    for(const [m,v] of [[1,.16],[2,.025],[.5,.05]]){
+      const o=ac.createOscillator(),a=ac.createGain();o.frequency.value=hz[n[0]]*m;
+      a.gain.setValueAtTime(0,w);a.gain.linearRampToValueAtTime(v,w+.08);a.gain.exponentialRampToValueAtTime(.001,w+len+.6);
+      o.connect(a);a.connect(vol);o.start(w);o.stop(w+len+.6);
+    }
+    w+=len;
+  }
+  next=w+1.5;
+}
+let drone;
+function music(v){
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+  on=v;
+  if(!ac){ac=new A();vol=ac.createGain();vol.connect(ac.destination);drone=ac.createGain();drone.gain.value=0;drone.connect(ac.destination);
+    for(const f of [65.4,98.2]){const o=ac.createOscillator();o.type='triangle';o.frequency.value=f;o.connect(drone);o.start()}}
+  if(!wind){
+    const n=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=n.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;
+    const src=ac.createBufferSource(),f=ac.createBiquadFilter();src.buffer=n;src.loop=true;f.type='bandpass';f.frequency.value=420;f.Q.value=.9;
+    wind=ac.createGain();wind.gain.value=0;src.connect(f);f.connect(wind);wind.connect(ac.destination);src.start();
+  }
+  v?ac.resume():ac.suspend();
+  $('mus').style.opacity=v?1:.45;
+}
+function bell(){[523,659,784,1047,1319].forEach((f,k)=>{const o=ac.createOscillator(),a=ac.createGain(),w=ac.currentTime+k*.12;o.frequency.value=f;a.gain.setValueAtTime(.11,w);a.gain.exponentialRampToValueAtTime(.001,w+2.5);o.connect(a);a.connect(ac.destination);o.start(w);o.stop(w+2.5)})}
+const HW=[420,230,190,220,250,260,235,180,300,265,230,230,280];
+let paused=false;
+function frame(now){
+  let dt=paused?0:Math.min(.05,(now-last)/1000||0);const was=t;last=now;T+=dt;
+  if(run){t+=dt;if(t>=scenes[i].d&&i<scenes.length-1)show(i+1)}
+  if(on&&!paused&&ac.currentTime>next-.3)schedule();
+  const s=scenes[i],u=Math.min(1,t/s.d),k=ease(u),c=s.a.map((v,j)=>v+(s.b[j]-v)*k);
+  const cp=run&&CAPS[i]&&CAPS[i].filter(x=>x[0]<=t).pop();
+  if(cp&&cp[1]!==cur){cur=cp[1];$('cap').innerHTML=`<div class="in">${cur}</div>`}
+  if(ac){drone.gain.setTargetAtTime(run&&s.tense?.05:0,ac.currentTime,.8);vol.gain.setTargetAtTime(s.tense?.4:1,ac.currentTime,.4)}
+  if(on&&s.boom&&was<s.boom&&t>=s.boom)bell();
+  if(on&&run)for(const [w,fn] of SFX[i]||[])if(was<w&&t>=w)fn();
+  if(ac)wind.gain.setTargetAtTime(run&&s.wind?.09*(1+.6*Math.sin(T*.9)):0,ac.currentTime,.5);
+  const sh=s.shake&&Math.abs(t-s.shake)<.4?Math.sin(T*70)*7:0,z=1+(c[2]/s.a[2]-1)*.35;
+  S=Math.min(W/(2*HW[i]),(H-180)/540);GY=H-140-68*S*z;
+  sky();s.draw({x:c[0]*.3+Math.sin(T*.35)*5+sh,y:0,z},u);
+  if(s.boom&&t>s.boom&&t<s.boom+1.6){g.globalAlpha=1-(t-s.boom)/1.6;box('#fff6d8',0,0,W,H);g.globalAlpha=1}
+  const v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);
+  v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.55)');box(v,0,0,W,H);
+  box('#000',0,0,W,H*.035);box('#000',0,H*.965,W,H*.035);
+  if(run){const f=Math.max(1-t/1.2,i<scenes.length-1?t-s.d+1:0);if(f>0){g.globalAlpha=Math.min(1,f);box('#02051a',0,0,W,H);g.globalAlpha=1}}
+  requestAnimationFrame(frame);
+}
+function pause(v){
+  paused=v;$('pau').textContent=v?'▶':'⏸';
+  if(on)v?ac.suspend():ac.resume();
+}
+$('start').onclick=()=>{run=true;$('start').hidden=true;$('rep').hidden=$('pau').hidden=false;show(0);music(true)};
+$('rep').onclick=()=>{cur='';if(paused)pause(false);show(0)};
+$('pau').onclick=()=>pause(!paused);
+$('mus').onclick=()=>{music(!on);if(paused&&on)ac.suspend()};
+$('top').innerHTML='<h1>Kelahiran Tuhan Yesus Kristus</h1><p>The Birth of Jesus Christ</p>';
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
