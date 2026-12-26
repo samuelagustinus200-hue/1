@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Langit Tahun Baru buat Kamu</title>
+<meta name="claude:search" content="Ucapan Tahun Baru 2027 berupa pertunjukan kembang api. Ketuk langit, lalu petasan menulis pesan satu per satu di atas siluet atap rumah dengan dua orang yang sedang menonton.">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:Kalam,cursive;color:#fff1d6;text-align:center;cursor:pointer;touch-action:manipulation;user-select:none;background:linear-gradient(#050716 35%,#1d1d40) #050716}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#tip{position:fixed;left:16px;right:16px;top:34%;font-size:1.4rem;line-height:1.6;pointer-events:none}
+#again{position:fixed;left:50%;translate:-50% 0;bottom:calc(14px + env(safe-area-inset-bottom,0px));min-height:46px;padding:0 24px;white-space:nowrap;border:1.5px solid #fff1d6;border-radius:30px;background:#050716;color:inherit;font:700 1rem Kalam,cursive;cursor:pointer}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-label="Kembang api yang menulis ucapan Tahun Baru"></canvas>
+<canvas id="roof" aria-hidden="true"></canvas>
+<p id="tip" role="status"></p>
+<button id="again" hidden>sahali nai</button>
+<script>
+/* ===== GANTI NAMA & PESAN DI SINI (\n = baris baru) ===== */
+const NAMA_DIA = 'bere';
+const NAMA_KAMU = 'Tulang';
+const PESAN = [`Horas,\n${NAMA_DIA}!`, 'Taon 2026\nnaeng salpu', 'sai hipas\nma ho', 'sai lancar ma\nkuliahmu', 'molo loja,\nmaradi jolo', 'unang lupa\nmartangiang', 'burju ma ho\ntu natorasmu', 'sai hatop ma\nho wisuda', 'sai gabe jolma\nna marguna', 'unang mandele\nda!', `Salamat\nTaon Baru,\n${NAMA_DIA}`];
+
+const $ = id => document.getElementById(id);
+const rand = (a,b) => a + Math.random()*(b-a);
+const COLORS = ['#ffd27a','#ff7a6b','#8ee6a0','#8fd0ff','#ffa3d1','#fff1c4'];
+const fx = $('fx'), g = fx.getContext('2d'), roof = $('roof'), r = roof.getContext('2d');
+let W, H, rockets = [], parts = [], letters = [], idx = 0, t = 0, color, started = false, finale = false, wait = 0;
+if (document.fonts) document.fonts.load('700 50px Kalam').catch(() => {});
+
+/* ===== PEMANDANGAN ATAP ===== */
+function shape(c, pts){
+  r.fillStyle = c; r.beginPath(); pts.forEach(p => r.lineTo(p[0], p[1])); r.fill();
+}
+function scene(){
+  r.clearRect(0,0,W,H);
+  [[-.05,.11,.28],[.2,.08,.22],[.4,.12,.24],[.63,.09,.2],[.8,.13,.27]].forEach(([a,h,w]) => {
+    const x = a*W, y = H-h*H, ww = w*W;
+    shape('#0e1024', [[x,H],[x,y],[x+ww/2,y-h*H*.35],[x+ww,y],[x+ww,H]]);
+    r.fillStyle = '#e9b65c'; r.fillRect(x+ww*.3, y+14, 6, 8); r.fillRect(x+ww*.62, y+28, 6, 8);
+  });
+  shape('#030309', [[0,H],[0,H*.93],[W*.6,H*.86],[W,H*.93],[W,H]]);
+  // toren air
+  const tx = W*.8, ty = H*.9;
+  r.fillStyle = r.strokeStyle = '#030309'; r.lineWidth = 3;
+  r.fillRect(tx, ty-62, 40, 36); r.fillRect(tx+12, ty-68, 16, 6);
+  r.beginPath(); r.moveTo(tx+5,ty-26); r.lineTo(tx,ty+8); r.moveTo(tx+35,ty-26); r.lineTo(tx+40,ty+8);
+  // antena
+  const ax = W*.1, ay = H*.92;
+  r.moveTo(ax,ay); r.lineTo(ax,ay-70);
+  [70,56,43].forEach((h,i) => { r.moveTo(ax-14+i*2,ay-h); r.lineTo(ax+14-i*2,ay-h); });
+  r.stroke();
+  // dua orang duduk nonton
+  [[W*.37,0],[W*.37+25,-4]].forEach(([x,lean]) => {
+    const y = H*.93 - H*.07*(x/(W*.6));
+    r.beginPath(); r.arc(x+lean, y-31, 8, 0, 7); r.fill();
+    shape('#030309', [[x-11,y+3],[x-8+lean,y-21],[x+8+lean,y-21],[x+11,y+3]]);
+  });
+}
+function resize(){
+  const d = Math.min(devicePixelRatio || 1, 1.5);
+  W = innerWidth; H = innerHeight;
+  [fx,roof].forEach(c => { c.width = W*d; c.height = H*d; c.getContext('2d').setTransform(d,0,0,d,0,0); });
+  scene();
+}
+addEventListener('resize', resize); resize();
+
+/* ===== SUARA ===== */
+let ac;
+function sound(delay, make, type, freq, vol){
+  if (!ac) return;
+  const n = ac.sampleRate, b = ac.createBuffer(1,n,n), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = make(1-i/n);
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain();
+  s.buffer = b; f.type = type; f.frequency.value = freq; v.gain.value = vol;
+  s.connect(f); f.connect(v); v.connect(ac.destination); s.start(ac.currentTime+delay);
+}
+function boom(){
+  sound(0, k => rand(-1,1)*k**3, 'lowpass', 650, .5);
+  sound(.3, k => Math.random() < .003 ? rand(-1,1)*k : 0, 'highpass', 1500, .25); // kretek-kretek
+}
+
+/* ===== PETASAN ===== */
+function launch(x, y, done){ rockets.push({sx:x+rand(-40,40), x, y:H, tx:x, ty:y, p:0, done}); }
+function glow(x, y, c){
+  const R = Math.min(W,H)*.45, gr = g.createRadialGradient(x,y,0,x,y,R);
+  gr.addColorStop(0, c+'55'); gr.addColorStop(1, c+'00');
+  g.fillStyle = gr; g.fillRect(x-R, y-R, R*2, R*2); boom();
+}
+function burst(x, y){
+  const c = COLORS[rand(0,6)|0], S = rand(4,6.5);
+  for (let i = 0; i < 100; i++) {
+    const a = rand(0,6.28), v = i % 3 ? rand(S*.85,S) : rand(1,S*.6);
+    parts.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:1, d:rand(.009,.016), c});
+  }
+  if (parts.length > 900) parts.splice(0, parts.length-900);
+  glow(x, y, c);
+}
+// Ubah tulisan menjadi titik-titik percikan
+function write(text){
+  const o = document.createElement('canvas'), q = o.getContext('2d'), lines = text.split('\n');
+  q.font = '700 100px Kalam, cursive';
+  const size = Math.min(100*W*.86 / Math.max(...lines.map(l => q.measureText(l).width)), H*.14);
+  o.width = W; o.height = Math.ceil(size*1.25*lines.length + size*.3);
+  q.font = `700 ${size}px Kalam, cursive`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = '#fff';
+  lines.forEach((l,i) => q.fillText(l, W/2, size*1.25*(i+.5) + size*.15));
+  const data = q.getImageData(0,0,o.width,o.height).data;
+  let step = 3, pts;
+  do {
+    pts = [];
+    for (let y = 0; y < o.height; y += step) for (let x = 0; x < W; x += step) if (data[(y*W+x)*4+3] > 128) pts.push([x,y]);
+    step++;
+  } while (pts.length > 1200);
+  const top = H*.36 - o.height/2;
+  letters = pts.map(([x,y]) => ({x, y:y+top, vx:rand(-.7,.7), vy:rand(-.6,.8)}));
+  t = 0; color = COLORS[(idx-1) % 6]; glow(W/2, H*.36, color);
+}
+function next(){
+  if (idx >= PESAN.length) return;
+  const text = PESAN[idx++];
+  launch(W/2, H*.36, () => {
+    write(text);
+    if (idx === PESAN.length) {   // pesan terakhir: pesta petasan
+      finale = true; $('again').hidden = false;
+      $('tip').textContent = `sian ${NAMA_KAMU}`; $('tip').style.top = '68%';
+    }
+  });
+}
+
+/* ===== ANIMASI ===== */
+let last = performance.now();
+function loop(now){
+  const dt = Math.min((now-last)/16.7, 3); last = now;
+  g.globalCompositeOperation = 'destination-out';
+  g.fillStyle = `rgba(0,0,0,${1-Math.pow(.74,dt)})`; g.fillRect(0,0,W,H);
+  g.globalCompositeOperation = 'lighter';
+  if (finale && (wait -= dt) < 0) {
+    launch(rand(.1,.9)*W, (Math.random() < .5 ? rand(.08,.18) : rand(.55,.68))*H); wait = rand(15,40);
+  }
+  rockets = rockets.filter(k => {
+    k.p = Math.min(1, k.p + dt/55);
+    k.x = k.sx + (k.tx-k.sx)*k.p; k.y = H + (k.ty-H)*(1-(1-k.p)**2);
+    g.fillStyle = '#ffe3a3'; g.fillRect(k.x-1.5+rand(-1,1), k.y, 3, 7);
+    if (k.p < 1) return true;
+    k.done ? k.done() : burst(k.x, k.y); return false;
+  });
+  parts = parts.filter(p => (p.life -= p.d*dt) > 0);
+  parts.forEach(p => {
+    p.vx *= .965; p.vy = p.vy*.965 + .045*dt; p.x += p.vx*dt; p.y += p.vy*dt;
+    g.globalAlpha = Math.min(1, p.life*1.5); g.fillStyle = p.c; g.fillRect(p.x, p.y, 2.5, 2.5);
+  });
+  if (letters.length) {
+    t += dt/60;
+    const e = 1-(1-Math.min(t/.7, 1))**3, fall = finale ? 0 : Math.max(0, t-3.1), cy = H*.36;
+    g.fillStyle = color;
+    letters.forEach(p => {
+      const x = W/2 + (p.x-W/2)*e + p.vx*fall*40, y = cy + (p.y-cy)*e + p.vy*fall*40 + fall*fall*70;
+      g.globalAlpha = Math.max(0, 1-fall) * rand(.55,1); g.fillRect(x, y, 2.6, 2.6);
+    });
+    if (fall > 1) { letters = []; next(); }
+  }
+  g.globalAlpha = 1;
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ===== KETUKAN ===== */
+function reset(){
+  rockets = []; parts = []; letters = []; idx = 0; started = finale = false;
+  $('again').hidden = true; $('tip').style.top = '34%';
+  $('tip').innerHTML = 'tu <b></b><br>ro ma, hundul jolo.<br>adong na naeng didok Tulang.<br><small>(ketuk langitnya)</small>';
+  $('tip').querySelector('b').textContent = NAMA_DIA;
+}
+function tap(x, y){
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}
+  if (!started) { started = true; $('tip').textContent = ''; next(); }
+  else launch(x, Math.min(y, H*.7));
+}
+addEventListener('click', e => { if (e.target.id !== 'again') tap(e.clientX, e.clientY); });
+addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id !== 'again') tap(W/2, H*.3); });
+$('again').onclick = reset;
+reset();
+</script>
+</body>
+</html>
