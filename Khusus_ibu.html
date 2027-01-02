@@ -2,16 +2,28 @@
 <title>Ucapan untuk Ibu</title>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style id="cb">
-:root{--kain:#8e1f1b}
-*{box-sizing:border-box}
-body{margin:0;background:#fff;color:#221a16;font:17px/1.5 Alegreya,Georgia,serif}
-header{background:var(--kain);color:#fff;padding:28px 20px;border-bottom:12px double #e8d9b0}
-header h1{margin:0;font-size:30px}
-form{max-width:560px;margin:auto;padding:10px 20px 40px}
+:root{--kain:#8e1f1b}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f1ece3;color:#221a16;font:17px/1.5 Alegreya,Georgia,serif;overflow-wrap:anywhere}
+header{background:var(--kain);color:#fff;text-align:center;padding:14px 20px 22px}header svg{width:100%;max-width:420px}
+header h1{margin:6px 0 0;font-size:34px;line-height:1.15}header p{margin:4px 0 0;color:#f6dfa0}
+.tenun{height:18px;background:repeating-linear-gradient(90deg,#8e1f1b 0 22px,#1c1412 22px 30px,#f7f4ee 30px 33px,#1c1412 33px 40px,#c59a3d 40px 45px)}
+form{max-width:560px;margin:auto;padding:6px 14px 40px}
+section{background:#fff;border-radius:10px;padding:4px 18px 20px;margin-top:18px;border-top:5px solid var(--kain);box-shadow:0 2px 10px #3a1c1014}
+h2{display:flex;align-items:center;gap:12px;font-size:22px;margin:16px 0 0}
+h2 i{font-style:normal;flex:none;width:32px;height:32px;display:grid;place-items:center;background:var(--kain);color:#fff;font-size:17px;border:3px double #c59a3d}
 label{display:block;margin-top:16px;font-weight:700}
-input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid #aaa;border-radius:3px;background:#fff;color:inherit;margin-top:4px}
-button,a.btn{font:700 17px Alegreya,serif;background:var(--kain);color:#fff;border:0;border-radius:4px;padding:11px 18px;margin:16px 8px 0 0;text-decoration:none;display:inline-block;cursor:pointer}
-#hasil{display:none}
+input,select,textarea{width:100%;font:inherit;font-weight:400;padding:11px 12px;margin-top:5px;border:1px solid #d5cabb;border-radius:8px;background:#fdfbf7;color:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--kain);border-color:transparent}
+.unggah{border:2px dashed #c59a3d;border-radius:10px;padding:14px;text-align:center;background:#fdf8ec}.unggah input{border:0;background:none}
+.pil{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+button,a.btn{font:700 16px Alegreya,serif;background:var(--kain);color:#fff;border:0;border-radius:8px;padding:11px 18px;margin:12px 8px 0 0;text-decoration:none;display:inline-block;cursor:pointer}
+.pil button{margin:0;padding:8px 14px;background:#fff;color:#221a16;border:1px solid #d5cabb;border-radius:99px;font-weight:400}
+.pil button[aria-pressed=true]{background:var(--kain);color:#fff;border-color:var(--kain)}
+.pil .bulat{width:40px;height:40px;padding:0;border:3px solid #fff;box-shadow:0 0 0 1px #c9bda9}
+.pil .bulat[aria-pressed=true]{box-shadow:0 0 0 3px #1c1412}
+.utama{width:100%;margin-top:22px;padding:16px;font-size:20px;border:4px double #f0cd74}button:disabled{opacity:.5}
+#hasil{display:none;background:#fff;border:2px solid #c59a3d;border-radius:10px;padding:4px 16px 16px;margin-top:16px}
+.hak{text-align:center;font-size:14px;opacity:.6}
 </style><style id="cp">[hidden]{display:none!important}body{overflow-wrap:anywhere}#foto{cursor:zoom-in}#besar{margin:auto;border:0;padding:0;background:none;cursor:zoom-out}#besar img{display:block;max-width:94vw;max-height:92vh}#besar::backdrop{background:#000e}
 :root{--kain:#8e1f1b;--gelap:#1c1412;--benang:#c59a3d;--kertas:#f7f4ee}
 *{box-sizing:border-box;margin:0}
@@ -42,26 +54,8 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:.7}
 @media(prefers-reduced-motion:reduce){canvas{display:none}.api{animation:none}}
 </style></head><body>
 <template id="tb">
-<header><h1>Ucapan untuk Ibu</h1>Isi sekali, lalu kirim link-nya.</header>
-<form id="f">
-<label>Panggilan untuk ibumu<input name="n" value="Ibu" required maxlength="40"></label>
-<label>Nama pengirim<input name="s" required maxlength="60" placeholder="Anakmu, ..."></label>
-<label>Usia Ibu (boleh kosong)<input name="r" type="number" min="1" max="120"></label>
-<label>Pesan dari hati<textarea name="p" rows="6" maxlength="900" required placeholder="Tulis satu kenangan yang hanya kalian berdua tahu. Itu yang paling menyentuh."></textarea></label>
-<label>Doa<textarea name="o" rows="3" maxlength="300">Semoga Ibu diberi umur panjang, kesehatan, dan sukacita.</textarea></label>
-<label>Ayat<select name="a"><option value="0">Bilangan 6:24–26, berkat</option><option value="1">Amsal 31:28, anak-anaknya</option><option value="2">Amsal 31:25, kekuatan ibu</option><option value="3">Mazmur 91:11, penjagaan</option></select></label>
-<label>Kata harapan<select name="u"><option value="0">Panjang umur dan bahagia</option><option value="1">Penjagaan Tuhan untuk keluarga</option><option value="2">Berkat yang berlimpah</option></select></label>
-<label>Warna ulos<select name="t"><option value="ragidup">Merah marun</option><option value="sibolang">Biru malam</option><option value="toba">Toska Danau Toba</option><option value="mawar">Merah muda</option><option value="sawah">Hijau sawah</option></select></label>
-<label>Yang jatuh dari atas<select name="j"><option value="kamboja">Bunga kamboja</option><option value="mawar">Kelopak mawar</option><option value="daun">Daun</option><option value="hati">Hati</option><option value="salib">Salib emas</option><option value="kertas">Kertas warna</option><option value="tanpa">Tidak ada</option></select></label>
-<label>Link foto (boleh dari Google Drive)<input name="f" type="url" pattern="https://.+" title="Link harus diawali https://"></label><label>Atau upload foto dari HP<input type="file" accept="image/jpeg,image/png" data-ke="f"></label><small id="st-f" role="status"></small><button type="button" id="ulang" hidden>Potong ulang</button>
-<label>Twibbon Batak<select name="x"></select></label><label>Bentuk bingkai<select name="k"></select></label><label>Warna bingkai<select name="c"></select></label><label>Motif bingkai<select name="g"></select></label>
-<div id="pratinjau" hidden><div><img alt="Pratinjau bingkai" style="width:100%;display:block;object-fit:cover"></div></div>
-<label>Link lagu MP3 (kosong = kotak musik)<input name="m" type="url" pattern="https://.+" title="Link harus diawali https://"></label><label>Atau upload lagu MP3 dari HP<input type="file" accept="audio/mpeg,.mp3" data-ke="m"></label><small id="st-m" role="status"></small>
-<label>Nomor WhatsApp kamu, untuk balasan<input name="w" inputmode="tel" placeholder="08..."></label>
-<button>Buat link</button>
-<div id="hasil"><p id="awas" hidden><b>File ini belum di-hosting. Link baru bisa dibuka Ibu setelah file di-upload, misalnya ke Vercel.</b></p><label>Link siap dikirim<textarea id="link" rows="4" readonly></textarea></label>
-<button type="button" id="salin">Salin link</button><a class="btn" id="lihat" target="_blank">Lihat hasilnya</a><a class="btn" id="wa" target="_blank">Kirim ke WhatsApp</a></div>
-<p style="text-align:center;font-size:15px;opacity:.7">© 2027 SIAHAAN22</p></form><dialog id="potong" style="border:0;border-radius:8px;padding:16px;text-align:center;max-width:94vw">
+<header><svg viewBox="0 0 400 60" aria-hidden="true"><path d="M8 4C100 50 300 50 392 4L374 46C280 60 120 60 26 46Z" fill="#1c1412" stroke="#c59a3d" stroke-width="3"/><path d="M200 24l10 11-10 11-10-11Z" fill="#c59a3d"/></svg><h1>Ucapan untuk Ibu</h1><p>Rangkai kata, pasang foto, lalu kirim link-nya.</p></header><div class="tenun"></div><form id="f"><section><h2><i>1</i>Tulis ucapanmu</h2><label>Panggilan untuk ibumu<input name="n" value="Ibu" required maxlength="40"></label><label>Nama pengirim<input name="s" required maxlength="60" placeholder="Anakmu, ..."></label><label>Usia Ibu (boleh kosong)<input name="r" type="number" min="1" max="120"></label><label>Pesan dari hati<textarea name="p" rows="6" maxlength="900" required placeholder="Tulis satu kenangan yang hanya kalian berdua tahu. Itu yang paling menyentuh."></textarea></label><label>Doa<textarea name="o" rows="3" maxlength="300">Semoga Ibu diberi umur panjang, kesehatan, dan sukacita.</textarea></label></section><section><h2><i>2</i>Pilih suasana</h2><label>Ayat<select name="a"><option value="0">Bilangan 6:24–26, berkat</option><option value="1">Amsal 31:28, anak-anaknya</option><option value="2">Amsal 31:25, kekuatan ibu</option><option value="3">Mazmur 91:11, penjagaan</option></select></label><label>Kata harapan<select name="u"><option value="0">Panjang umur dan bahagia</option><option value="1">Penjagaan Tuhan untuk keluarga</option><option value="2">Berkat yang berlimpah</option></select></label><label>Warna ulos<select name="t"><option value="ragidup">Merah marun</option><option value="sibolang">Biru malam</option><option value="toba">Toska Danau Toba</option><option value="mawar">Merah muda</option><option value="sawah">Hijau sawah</option></select></label><label>Yang jatuh dari atas<select name="j"><option value="kamboja">Bunga kamboja</option><option value="mawar">Kelopak mawar</option><option value="daun">Daun</option><option value="hati">Hati</option><option value="salib">Salib emas</option><option value="kertas">Kertas warna</option><option value="tanpa">Tidak ada</option></select></label></section><section><h2><i>3</i>Foto kenangan</h2><label>Twibbon Batak<select name="x"></select></label><label>Bentuk bingkai<select name="k"></select></label><label>Warna bingkai<select name="c"></select></label><label>Motif bingkai<select name="g"></select></label><label class="unggah">Upload foto dari HP<input type="file" accept="image/jpeg,image/png" data-ke="f"></label><small id="st-f" role="status"></small><button type="button" id="ulang" hidden>Potong ulang</button><div id="pratinjau" hidden><div><img alt="Pratinjau bingkai" style="width:100%;display:block;object-fit:cover"></div></div><label>Atau tempel link foto (boleh dari Google Drive)<input name="f" type="url" pattern="https://.+" title="Link harus diawali https://"></label></section><section><h2><i>4</i>Lagu dan balasan</h2><label class="unggah">Upload lagu MP3 dari HP<input type="file" accept="audio/mpeg,.mp3" data-ke="m"></label><small id="st-m" role="status"></small><label>Atau tempel link lagu MP3 (kosong = kotak musik)<input name="m" type="url" pattern="https://.+" title="Link harus diawali https://"></label><label>Nomor WhatsApp kamu, untuk balasan<input name="w" inputmode="tel" placeholder="08..."></label></section><button class="utama">Buat link ucapan</button><div id="hasil"><p id="awas" hidden><b>File ini belum di-hosting. Link baru bisa dibuka Ibu setelah file di-upload, misalnya ke Vercel.</b></p><label>Link siap dikirim<textarea id="link" rows="4" readonly></textarea></label>
+<button type="button" id="salin">Salin link</button><a class="btn" id="lihat" target="_blank">Lihat hasilnya</a><a class="btn" id="wa" target="_blank">Kirim ke WhatsApp</a></div><section><h2>Kotak suara</h2><p>Ada saran, kritik, atau kendala saat memakai web ini? Sampaikan di sini.</p><a class="btn" href="https://forms.gle/SPVoTefYMZzNMYmT8" target="_blank" rel="noopener">Isi kotak suara</a></section><p class="hak">© 2027 SIAHAAN22</p></form><dialog id="potong" style="border:0;border-radius:8px;padding:16px;text-align:center;max-width:94vw">
 <p style="margin:0 0 8px">Geser foto dengan jari</p><canvas style="max-width:100%;touch-action:none;cursor:move;background:#ddd"></canvas>
 <label>Perbesar<input type="range" min="1" max="3" step="0.01"></label><button type="button" id="pakai">Pakai foto ini</button> <button type="button" id="batal">Batal</button></dialog>
 </template><template id="tp">
@@ -132,6 +126,11 @@ const b=btoa(Array.from(new TextEncoder().encode(JSON.stringify(d)),c=>String.fr
 const u=location.href.split('#')[0]+'#'+b;
 $('link').value=u;$('lihat').href=u;$('wa').href='https://wa.me/?text='+encodeURIComponent('Ada kiriman untuk '+d.n+': '+u);$('hasil').style.display='block';$('salin').textContent='Salin link'};
 $('salin').onclick=()=>{$('link').select();(navigator.clipboard?navigator.clipboard.writeText($('link').value):Promise.reject()).catch(()=>document.execCommand('copy'));$('salin').textContent='Tersalin'};
+
+const keping=(nama,warna)=>{const sel=F.elements[nama],d=document.createElement('div');d.className='pil';const tandai=()=>[...d.children].forEach((b,i)=>b.setAttribute('aria-pressed',sel.selectedIndex===i));
+[...sel.options].forEach(o=>{const b=document.createElement('button');b.type='button';if(warna){b.className='bulat';b.style.background=warna(o);b.title=o.text;b.setAttribute('aria-label',o.text)}else b.textContent=o.text;
+b.onclick=()=>{sel.value=o.value;['input','change'].forEach(t=>sel.dispatchEvent(new Event(t,{bubbles:true})));tandai()};d.append(b)});sel.parentNode.after(d);sel.hidden=true;tandai()};
+keping('t',o=>W[o.value]);keping('j');keping('x');keping('c',o=>WARNA[o.value][1]);
 }
 function penerima(){
 const T={ragidup:['#8e1f1b','#1c1412','#c59a3d','#f7f4ee'],sibolang:['#263a66','#0d1224','#aeb9cc','#f3f5f8'],toba:['#12646a','#082a30','#d1a94f','#f2f7f5'],mawar:['#a83a62','#3a1324','#d9a05b','#fcf3f5'],sawah:['#3f6b35','#17240f','#d4ac32','#f6f7ed']};
